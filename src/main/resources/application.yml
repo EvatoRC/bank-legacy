@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: bank-legacy-batch
+
+  # --- Base de datos elegida: PostgreSQL ---
+  # Se puede levantar con el docker-compose.yml incluido en la raíz.
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:banco_xyz}
+    username: ${DB_USER:banco_xyz}
+    password: ${DB_PASSWORD:banco_xyz}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 6
+      minimum-idle: 3
+      connection-timeout: 20000
+      idle-timeout: 300000
+      pool-name: BancoXYZ-HikariPool
+
+  batch:
+    jdbc:
+      initialize-schema: always
+    job:
+
+      name: ${JOB_NAME:jobReporteTransaccionesDiarias}
+      enabled: true
+
+  # ejecuta schema.sql (tablas de negocio propias del Banco XYZ) al arrancar.
+  sql:
+    init:
+      mode: always
+      continue-on-error: false
+
+app:
+  batch:
+    chunk-size: 5
+    skip-limit: 50
+    thread-pool-size: 3
+    thread-queue-capacity: 10
+    umbral-alerta-calidad: 0.3
+
+logging:
+  level:
+    root: INFO
+    cl.duocuc.bancoxyz.batch: INFO
+    org.springframework.batch: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n"
